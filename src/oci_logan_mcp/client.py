@@ -938,10 +938,16 @@ class OCILogAnalyticsClient:
             if not query:
                 query = next((item["query"] for item in (data.data_config or [])
                               if isinstance(item, dict) and item.get("query")), "")
-            return {"id": data.id, "display_name": data.display_name,
-                    "query": query, "ui_config": ui_config,
-                    "compartment_id": getattr(data, "compartment_id", None),
-                    "lifecycle_state": getattr(data, "lifecycle_state", "")}
+            headers = getattr(response, "headers", {})
+            result = {"id": data.id, "display_name": data.display_name,
+                      "query": query, "ui_config": ui_config,
+                      "compartment_id": getattr(data, "compartment_id", None),
+                      "lifecycle_state": getattr(data, "lifecycle_state", "")}
+            if etag := headers.get("etag"):
+                result["_etag"] = etag
+            if provider_id := getattr(data, "provider_id", None):
+                result["provider_id"] = provider_id
+            return result
 
         response = self._la_client.get_scheduled_task(
             namespace_name=self._namespace,
@@ -1364,13 +1370,17 @@ class OCILogAnalyticsClient:
                 return await self.create_management_saved_search(details)
             raise
 
-    async def update_management_saved_search(self, search_id: str, details) -> Dict[str, Any]:
+    async def update_management_saved_search(
+        self, search_id: str, details, *, if_match: Optional[str] = None,
+    ) -> Dict[str, Any]:
         """Update a Management Dashboard saved search."""
         await self._rate_limiter.acquire()
+        request_options = {"if_match": if_match} if if_match else {}
         try:
             response = self.dashx_client.update_management_saved_search(
                 management_saved_search_id=search_id,
                 update_management_saved_search_details=details,
+                **request_options,
             )
             self._rate_limiter.reset()
             data = response.data
@@ -1378,7 +1388,7 @@ class OCILogAnalyticsClient:
         except oci.exceptions.ServiceError as e:
             if e.status == 429:
                 await self._rate_limiter.handle_rate_limit()
-                return await self.update_management_saved_search(search_id, details)
+                return await self.update_management_saved_search(search_id, details, if_match=if_match)
             raise
 
     async def delete_management_saved_search(self, search_id: str) -> None:

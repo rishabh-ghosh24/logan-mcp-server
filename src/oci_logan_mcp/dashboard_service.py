@@ -7,30 +7,15 @@ import oci
 
 from .client import OCILogAnalyticsClient
 from .cache import CacheManager
+from .saved_search_config import VIZ_TYPE_MAP
 from .saved_search_config import build_scope_filters as _build_scope_filters, build_ui_config as _build_ui_config
 
 logger = logging.getLogger(__name__)
 
-VALID_VIZ_TYPES = {
-    "bar", "vertical_bar", "line", "pie", "table",
-    "tile", "area", "treemap", "heatmap", "histogram",
-}
+VALID_VIZ_TYPES = VIZ_TYPE_MAP.keys()
 
 # Matches working pg_dashboard_builder.py payload
 FEATURES_CONFIG = {"crossService": {"shared": True}}
-
-VIZ_TYPE_MAP = {
-    "bar": "bar",
-    "vertical_bar": "vertical_bar",
-    "line": "line",
-    "pie": "pie",
-    "table": "summary_table",
-    "tile": "tile",
-    "area": "area",
-    "treemap": "treemap",
-    "heatmap": "heatmap",
-    "histogram": "records_histogram",
-}
 
 # Saved search parameters config — LA-specific scope filters
 # (from oracle-quickstart/oci-o11y-solutions IAM Domain Audit dashboard)

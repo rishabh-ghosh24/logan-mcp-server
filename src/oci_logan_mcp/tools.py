@@ -3,6 +3,7 @@
 from typing import List, Dict, Any
 
 from .time_parser import TIME_RANGES
+from .saved_search_config import VIZ_TYPE_MAP
 from .alarm_service import DEFAULT_ALERT_SCHEDULE
 from .metrics.tools import get_metric_tools
 
@@ -1610,7 +1611,8 @@ def get_tools() -> List[Dict[str, Any]]:
             "name": "update_saved_search",
             "destructive": True,
             "description": (
-                "Update an existing saved search. "
+                "Update an existing saved search in place. Use the widget's management saved search OCID "
+                "to change its visualization or saved region. Dashboard filters can override the saved region. "
                 "TWO-FACTOR CONFIRMATION REQUIRED: First call returns a confirmation token and summary. "
                 "To execute, re-invoke with confirmation_token and your confirmation secret."
             ),
@@ -1623,6 +1625,8 @@ def get_tools() -> List[Dict[str, Any]]:
                     "query": {"type": "string"},
                     "description": {"type": "string"},
                     "category": {"type": "string"},
+                    "visualization_type": {"type": "string", "enum": list(VIZ_TYPE_MAP)},
+                    "region": {"type": "string", "description": "Saved widget region, for example us-phoenix-1."},
                     "confirmation_token": {"type": "string", "description": "Server-generated token from the confirmation step. Omit on first call."},
                     "confirmation_secret": {"type": "string", "description": "Your confirmation secret. Required with token to execute. You MUST ask the user for this value each time — NEVER reuse a previously provided secret."},
                 },

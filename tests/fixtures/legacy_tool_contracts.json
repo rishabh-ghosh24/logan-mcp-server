@@ -1,5 +1,4 @@
 {
-  "commit": "2accd691d0ccdde580e3f35c00a57c9bdf918093",
   "tools": {
     "list_log_sources": "8e9482e5cf048622df40646980138c39680f1e20500ba19eb6d5d1798f075329",
     "list_fields": "424dcd31d13a3a5168885d5ffce341277bea38498ac499c9eb7c4dddc0749fd9",
@@ -50,7 +49,7 @@
     "update_alert": "92805cc6ab6ee2655132c2a26e438a7e01605a27941af4875217dbe81274007d",
     "delete_alert": "611e4a607d81423b28c9325e1ac8cdc2a5e12da3dc2277db126690d4b8269866",
     "create_saved_search": "6af8c449b96c098dcce2ef885b0e72254266ac94e20da8b32c78f758ff12d884",
-    "update_saved_search": "b2be58ceffa995aba35b624fffd5600b5b7e41542d2d3d8ef6e11fdadeb7c73c",
+    "update_saved_search": "381ed0a97e7b77727b6a7759cd94710addc247caf4e23c26d9865e01cd2f441c",
     "delete_saved_search": "94a119ac94c56cf145bd86941269b9ce92147efe98f7ef52f439a905d5d1df42",
     "create_dashboard": "7ebeb2b796daca178f9ec6c540ed82b9e6f9ad2382e6d1d5bf0a8cbd349b8fee",
     "list_dashboards": "9976df15e65d2267e39b63c64932047b098c47f1a932e7b55578f2852b97bd57",

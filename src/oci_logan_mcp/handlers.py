@@ -2886,7 +2886,8 @@ class MCPHandlers:
 
     async def _update_saved_search(self, args: Dict) -> List[Dict]:
         search_id = args["saved_search_id"]
-        update_kwargs = {k: v for k, v in args.items() if k != "saved_search_id"}
+        fields = ("display_name", "query", "description", "category", "visualization_type", "region")
+        update_kwargs = {field: args[field] for field in fields if field in args}
         result = await self.saved_search.update_search(search_id, **update_kwargs)
         return self._operation_response(result)
 
