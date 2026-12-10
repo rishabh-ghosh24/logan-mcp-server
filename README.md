@@ -149,6 +149,24 @@ Then try:
 After upgrades, reconnect again so the client loads the new tools and schemas.
 If it has no reconnect control, close and reopen the client.
 
+## Update an existing dashboard widget
+
+Call `update_saved_search` with the widget's management saved search OCID.
+Either `visualization_type` or `region` can be supplied on its own.
+
+```json
+{
+  "saved_search_id": "ocid1.managementsavedsearch.oc1..example",
+  "visualization_type": "line",
+  "region": "us-phoenix-1"
+}
+```
+
+The first call previews the change. After checking the summary, send the same
+arguments with the confirmation token and your confirmation secret. The update
+uses the existing widget ID and retains its query and compartment scope. A
+dashboard-level Region filter can override the saved widget region.
+
 ## IAM access
 
 Grant access for the features you use. Metrics do not require Log Analytics,

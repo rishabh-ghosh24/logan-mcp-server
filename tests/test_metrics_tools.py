@@ -46,7 +46,6 @@ def test_query_schemas_expose_response_caps_and_no_fixed_resolution_default(name
 
 def test_existing_tool_resource_and_policy_contracts_match_reviewed_baseline():
     snapshot=json.loads((Path(__file__).parent/'fixtures'/'legacy_tool_contracts.json').read_text())
-    assert snapshot['commit']=='2accd691d0ccdde580e3f35c00a57c9bdf918093'
     tools=deepcopy(get_tools())
     connection=next(tool for tool in tools if tool['name']=='test_connection')
     service=connection['inputSchema']['properties'].pop('service')

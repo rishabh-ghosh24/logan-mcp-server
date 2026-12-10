@@ -6,7 +6,7 @@ from typing import Optional, List, Dict, Any
 
 from .client import OCILogAnalyticsClient
 from .cache import CacheManager
-from .saved_search_config import build_scope_filters, build_ui_config
+from .saved_search_config import VIZ_TYPE_MAP, build_scope_filters, build_ui_config, with_region
 from .alert_links import CONSOLE_STAMP, find_alerts_for_saved_search
 from .saved_search_dependencies import (
     DependencyInspectionError, dependency_snapshot, inspect_dependencies, require_unused,
@@ -188,23 +188,44 @@ class SavedSearchService:
         return None
 
     async def update_search(self, search_id: str, **kwargs) -> Dict[str, Any]:
-        """Update display_name and/or query of an existing saved search."""
-        if search_id.startswith("ocid1.managementsavedsearch."):
+        """Update a saved search and, for native widgets, its chart or region."""
+        visualization_type = kwargs.get("visualization_type")
+        region = kwargs.get("region")
+        native_search = search_id.startswith("ocid1.managementsavedsearch.")
+        widget_update = "visualization_type" in kwargs or "region" in kwargs
+        if widget_update and not native_search:
+            raise ValueError("Widget settings require an OCI management saved search OCID.")
+        if "visualization_type" in kwargs and visualization_type not in VIZ_TYPE_MAP:
+            raise ValueError(f"Invalid visualization_type. Choose from: {', '.join(VIZ_TYPE_MAP)}.")
+        if "region" in kwargs and (not region or not oci.regions.is_region(region)):
+            raise ValueError("Use a full OCI region identifier such as us-phoenix-1.")
+
+        if native_search:
             prepared = await self._prepare_linked_alerts(search_id, kwargs['query']) if 'query' in kwargs else []
             mss_update_kwargs = {}
             if "display_name" in kwargs:
                 mss_update_kwargs["display_name"] = kwargs["display_name"]
-            if "query" in kwargs:
-                mss_update_kwargs["data_config"] = [{"query": kwargs["query"]}]
+            request_options = {}
+            if widget_update or "query" in kwargs:
                 current = await self.oci_client.get_saved_search(search_id)
-                mss_update_kwargs["ui_config"] = {
-                    **(current["ui_config"] if "ui_config" in current else {}),
-                    "queryString": kwargs["query"],
-                }
+                ui_config = dict(current["ui_config"] or {}) if "ui_config" in current else {}
+                if widget_update:
+                    if current.get("provider_id", PROVIDER_ID) != PROVIDER_ID:
+                        raise ValueError("Widget settings are supported for Log Analytics saved searches.")
+                    if current.get("_etag"):
+                        request_options["if_match"] = current["_etag"]
+                if visualization_type is not None:
+                    ui_config["visualizationType"] = VIZ_TYPE_MAP[visualization_type]
+                if region is not None:
+                    ui_config["scopeFilters"] = with_region(ui_config.get("scopeFilters") or {}, region.lower())
+                if "query" in kwargs:
+                    mss_update_kwargs["data_config"] = [{"query": kwargs["query"]}]
+                    ui_config["queryString"] = kwargs["query"]
+                mss_update_kwargs["ui_config"] = ui_config
             mss_update = oci.management_dashboard.models.UpdateManagementSavedSearchDetails(
                 **mss_update_kwargs
             )
-            await self.oci_client.update_management_saved_search(search_id, mss_update)
+            await self.oci_client.update_management_saved_search(search_id, mss_update, **request_options)
             self.cache.delete("saved_searches")
             self.cache.delete(f"saved_search:{search_id}")
             result = {

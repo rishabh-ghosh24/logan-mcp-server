@@ -57,7 +57,9 @@ _SUMMARY_KEYS: Dict[str, list] = {
     "delete_dashboard": ["dashboard_id"],
     "delete_playbook": ["playbook_id"],
     "update_alert": ["alert_id", "display_name", "severity", "query", "linked_alerts", "origin"],
-    "update_saved_search": ["saved_search_id", "display_name", "query", "linked_alerts"],
+    "update_saved_search": [
+        "saved_search_id", "display_name", "query", "visualization_type", "region", "linked_alerts",
+    ],
     "add_dashboard_tile": ["dashboard_id", "title", "query", "visualization_type"],
     "create_alert": [
         "display_name", "query", "destination_topic_id",
